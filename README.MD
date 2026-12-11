@@ -1,6 +1,6 @@
 # PostAir Weather API: API Testing
 
-Automated API tests for the PostAir Weather API v1 (Postman Education), built with Postman and run with the Collection Runner.
+Automated API tests for the PostAir Weather API v1 (Postman Education), built with Postman and run with the Collection Runner, the Postman CLI, and GitHub Actions.
 The collection is a fork of Postman’s PostAir learning collection.
 I added the data validation tests for the Turbulence endpoint (severity values, wind speed and altitude unit consistency), which were not part of the course, and they found 3 of the 4 defects below.
 
@@ -69,14 +69,51 @@ The request's checks were: status code 200, response time under 800 ms, and resp
 - `postman/environments/`: the `PostAir` environment (`baseUrl` only).
 - `postman/specs/`: the API specification used as the reference for expected results.
 - `docs/`: PDFs of the bug tickets, and screenshots of run results and load test.
+- `.github/workflows/`: the GitHub Actions workflow that runs the collection with the Postman CLI.
 
 ## Running the tests
-
+ 
+### In the Postman app
+ 
 1. Clone the repo and open the folder in the Postman desktop app (**Local Files**, then **Open Folder**).
-2. Select the `PostAir` environment and add your own API key (as a Postman Vault secret or an environment variable).
+2. Select the `PostAir` environment and add your own API key as a Postman Vault secret named `apiKey`.
 3. Open the collection, click **Run**, and start the run in the Collection Runner.
-
+ 
+### With the Postman CLI
+ 
+Install the CLI (`npm install -g postman-cli`), then run these commands from the repo folder. The collection runs from its folder in the repo, so no login and no collection ID are needed.
+ 
+PowerShell:
+ 
+```powershell
+$env:POSTAIR_API_KEY = "your-api-key"
+postman collection run "./postman/collections/PostAir Weather API - Test Suite" -e "./postman/environments/PostAir.environment.yaml" --env-var "vault:apiKey=$env:POSTAIR_API_KEY"
+```
+ 
+Bash:
+ 
+```bash
+export POSTAIR_API_KEY="your-api-key"
+postman collection run "./postman/collections/PostAir Weather API - Test Suite" -e "./postman/environments/PostAir.environment.yaml" --env-var "vault:apiKey=$POSTAIR_API_KEY"
+```
+ 
+- `-e` loads the environment file, which provides `baseUrl`.
+- `--env-var "vault:apiKey=..."` supplies the key for the collection's `{{vault:apiKey}}` reference, because the CLI cannot read the Postman app's Local Vault.
+- The key is passed at run time and is never written to a file in the repo.
+ 
 The 7 failing tests are expected, because they report the defects above. The Unauthorized requests use an intentionally invalid API key to trigger 401 responses.
+ 
+## Continuous integration
+ 
+A GitHub Actions workflow (`.github/workflows/`) runs the collection with the Postman CLI:
+ 
+- **Triggers:** every push and pull request to `main`, and a daily schedule at 07:00 UTC.
+- **Steps:** check out the repo, set up Node.js, install the Postman CLI, log in, and run the collection with the `PostAir` environment.
+- **Secrets:** the Postman account key (`POSTMAN_API_KEY`) and the weather API key (`POSTAIR_API_KEY`) are stored as GitHub repository secrets. Neither is in the repo.
+ 
+> [!IMPORTANT]
+> **The pipeline finishes red on purpose.** The run reports 89 tests with 7 failed, the same result as in the Postman app, and the CLI exits with code 1, which GitHub shows as a failed run. The failures are the documented defects in Findings, so a green run would mean the defects had been fixed. This is a practice project on a public API, and no fixes are expected.
+
 
 ## Notes
 
