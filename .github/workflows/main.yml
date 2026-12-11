@@ -1,0 +1,23 @@
+name: PostAir API Tests
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: '0 7 * * *'
+jobs:
+  run-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Install Postman CLI
+        run: npm install -g postman-cli
+      - name: Login to Postman
+        run: postman login --with-api-key ${{ secrets.POSTMAN_API_KEY }}
+      - name: Run PostAir test suite
+        env:
+          POSTAIR_API_KEY: ${{ secrets.POSTAIR_API_KEY }}
+        run: postman collection run "./postman/collections/PostAir Weather API - Test Suite" -e "./postman/environments/PostAir.environment.yaml" --env-var "vault:apiKey=$POSTAIR_API_KEY"
+          
