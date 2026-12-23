@@ -23,7 +23,7 @@ queryParams:
       }
 scripts:
   - type: afterResponse
-    code: |-
+    code: |+
       pm.test("Status code is 200", () => pm.response.to.have.status(200));
       const data = pm.response.json();
 
@@ -36,6 +36,41 @@ scripts:
           });
 
       });
+
+      // METAR format validation
+
+      function metarFormatRegexStd() {
+          // Build regex for standard METAR format
+          const station = /^(METAR\s+)?[A-Z]{4}/;          // ICAO airport code
+          const datetime = /\s\d{6}Z/;                      // Date/time group
+          const wind = /\s\d{3}\d{2,3}(G\d{2,3})?KT/; // Wind direction + speed
+          const vis = /\s\d+SM/;                        // Visibility in SM
+          const sky = /\s(SKC|CLR|FEW|SCT|BKN|OVC)\d{3}/; // Sky condition
+          const tempDew = /\sM?\d{2}\/M?\d{2}/;            // Temp/dewpoint
+          const altim = /\sA\d{4}/;                       // Altimeter setting
+
+          return new RegExp(
+              station.source + datetime.source + wind.source +
+              vis.source + sky.source + tempDew.source + altim.source
+          );
+      }
+
+      pm.test('All METAR reports match the standard METAR format', () => {
+          const pattern = metarFormatRegexStd();
+          const problems = [];
+          data.forEach(item => {
+              const rawMetar = item.metar.raw;
+              const isValid = pattern.test(rawMetar);
+              if (!isValid) {
+                  problems.push(`METAR format mismatch: Airport code: ${item.code}, METAR report: ${rawMetar}`
+                  );
+              }
+          });
+          pm.expect(problems.length, `${problems.length} of ${data.length} METAR reports have an invalid format:\n` + problems.join("\n")
+          ).to.equal(0);
+      });
+
+
     language: text/javascript
 settings: {}
 examples: ./.resources/Retrieve METAR report - Normal.resources/examples
