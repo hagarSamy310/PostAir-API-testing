@@ -4,7 +4,7 @@ Automated API tests for the PostAir Weather API v1 (Postman Education), built wi
 The collection is a fork of Postman’s PostAir learning collection.
 I added the data validation tests for the Turbulence endpoint (severity values, wind speed and altitude unit consistency), which were not part of the course, and they found 3 of the 4 defects below.
 
-**Result:** 89 tests, 82 passed, 7 failed. The 7 failures come from 4 defects (see Findings). A separate load test on the METAR endpoint showed no performance issues.
+**Result:** 90 tests, 83 passed, 7 failed. The 7 failures come from 4 defects (see Findings). A separate load test on the METAR endpoint showed no performance issues.
 
 ## Endpoints tested
 
@@ -20,7 +20,7 @@ I added the data validation tests for the Turbulence endpoint (severity values, 
 - **Status codes:** 200, 401, 404
 - **Response headers:** Content-Type
 - **Structure:** response is an array and each item has the expected top-level fields
-- **Data validation:** IATA code format, coordinate type and range, severity values, wind speed and altitude unit consistency
+- **Data validation:** IATA code format, coordinate type and range, severity values, wind speed and altitude unit consistency, METAR report format
 - **Error responses:** error body follows the `problemDetail` schema, detail text is descriptive, no internal details leaked
 - **Performance:** response time under 2000 ms per request, plus a load test (see Performance testing)
 
@@ -112,7 +112,7 @@ A GitHub Actions workflow (`.github/workflows/`) runs the collection with the Po
 - **Secrets:** the Postman account key (`POSTMAN_API_KEY`) and the weather API key (`POSTAIR_API_KEY`) are stored as GitHub repository secrets. Neither is in the repo.
  
 > [!IMPORTANT]
-> **The pipeline finishes red on purpose.** The run reports 89 tests with 7 failed, the same result as in the Postman app, and the CLI exits with code 1, which GitHub shows as a failed run. The failures are the documented defects in Findings, so a green run would mean the defects had been fixed. This is a practice project on a public API, and no fixes are expected.
+> **The pipeline finishes red on purpose.** The run reports 90 tests with 7 failed, the same result as in the Postman app, and the CLI exits with code 1, which GitHub shows as a failed run. The failures are the documented defects in Findings, so a green run would mean the defects had been fixed. This is a practice project on a public API, and no fixes are expected.
 
 
 ## Notes
